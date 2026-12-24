@@ -1,120 +1,55 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#102b27">
-<meta name="description" content="NAFA offline-first business manager">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
-<title>NAFA — Business Manager</title>
-<style>
-:root{--bg:#f3f6f4;--panel:#fff;--ink:#172a27;--muted:#71817c;--green:#16845c;--deep:#102b27;--line:#e3ebe6;--red:#c74747;--amber:#b87916}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
-header{background:var(--deep);color:white;padding:20px 18px 18px;border-radius:0 0 22px 22px}
-.brand{font-size:24px;font-weight:850;letter-spacing:2px}.tag{font-size:10px;letter-spacing:2px;color:#b8d7ca;margin-top:2px}
-.headrow{display:flex;justify-content:space-between;align-items:center}.sub{color:#c8d8d1;font-size:12px;margin-top:14px}
-main{max-width:900px;margin:auto;padding:16px 14px 40px}.nav{display:flex;gap:8px;overflow:auto;padding:12px 0 16px}
-.nav button{white-space:nowrap;border:1px solid var(--line);background:white;border-radius:22px;padding:9px 14px;color:var(--ink);font-weight:650}
-.nav button.active{background:var(--green);color:white;border-color:var(--green)}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;box-shadow:0 3px 12px #17382a08}
-.kicker{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.7px}
-.metric{font-size:25px;font-weight:800;margin-top:7px}.small{font-size:12px;color:var(--muted);margin-top:4px}
-.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:8px 0 12px}
-h2{font-size:18px;margin:0}.btn{border:0;border-radius:10px;padding:10px 13px;background:var(--green);color:white;font-weight:700}
-.btn.secondary{background:#e8f3ed;color:#176447}.btn.danger{background:#fff0f0;color:var(--red)}
-input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink);font:inherit;margin-top:5px}
-label{font-size:12px;font-weight:700;color:#52645e;display:block;margin:10px 0}
-.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}
-.tablewrap{overflow:auto;background:white;border:1px solid var(--line);border-radius:14px}
-table{width:100%;border-collapse:collapse;min-width:600px}th,td{text-align:left;padding:12px 11px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-size:11px;text-transform:uppercase;background:#f9fbfa}
-.pill{font-size:11px;font-weight:700;padding:4px 8px;border-radius:20px;background:#e7f5ed;color:#16734e}.pill.low{background:#fff1df;color:#9a5e0b}
-.actions{display:flex;gap:6px}.actions button{padding:6px 9px;border-radius:8px;border:0;background:#edf4f0;color:#205b45;font-weight:650}
-.hidden{display:none!important}.empty{text-align:center;padding:28px;color:var(--muted)}
-.notice{background:#fff8e8;border:1px solid #f1dfb8;padding:12px;border-radius:12px;color:#77510e;font-size:12px;line-height:1.5;margin-top:12px}
-footer{text-align:center;color:var(--muted);font-size:11px;margin-top:25px}
-@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.metric{font-size:28px}}
-</style>
-</head>
-<body>
-<header><div class="headrow"><div><div class="brand">NAFA</div><div class="tag">MANAGE • TRACK • GROW</div></div><div style="text-align:right;font-size:11px;color:#c8d8d1">BUSINESS<br>MANAGER</div></div><div class="sub">Smart Business. Better Growth.</div></header>
-<main>
-<div class="nav">
-<button class="active" data-tab="dashboard">Dashboard</button>
-<button data-tab="products">Products</button>
-<button data-tab="inventory">Inventory</button>
-<button data-tab="backup">Backup</button>
-</div>
-<section id="dashboard">
-<div class="sectionhead"><h2>Business overview</h2><span class="small" id="today"></span></div>
-<div class="grid">
-<div class="card"><div class="kicker">Total products</div><div class="metric" id="totalProducts">0</div><div class="small">Products saved</div></div>
-<div class="card"><div class="kicker">Units in stock</div><div class="metric" id="totalUnits">0</div><div class="small">Across all products</div></div>
-<div class="card"><div class="kicker">Stock value</div><div class="metric" id="stockValue">₹0</div><div class="small">At purchase cost</div></div>
-<div class="card"><div class="kicker">Low stock</div><div class="metric" id="lowCount">0</div><div class="small">At or below reorder level</div></div>
-</div>
-<div class="sectionhead" style="margin-top:22px"><h2>Low-stock alerts</h2><button class="btn secondary" onclick="showTab('inventory')">View stock</button></div>
-<div class="card" id="lowList"><div class="empty">No products added yet.</div></div>
-<div class="notice">This first version stores data on this device only. Use Backup regularly. Clearing browser/app data may erase your records.</div>
-</section>
-<section id="products" class="hidden">
-<div class="sectionhead"><h2>Product catalogue</h2><button class="btn" onclick="openForm()">＋ Add product</button></div>
-<input id="search" placeholder="Search product name or code…" oninput="renderProducts()">
-<div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Product</th><th>Code</th><th>Purchase</th><th>Sell price</th><th>Stock</th><th>Actions</th></tr></thead><tbody id="productRows"></tbody></table></div>
-<div id="productEmpty" class="empty hidden">No matching products. Add your first product.</div>
-</section>
-<section id="inventory" class="hidden">
-<div class="sectionhead"><h2>Inventory</h2><span class="small">Current stock levels</span></div>
-<div class="tablewrap"><table><thead><tr><th>Product</th><th>Available</th><th>Reorder at</th><th>Status</th><th>Stock value</th></tr></thead><tbody id="inventoryRows"></tbody></table></div>
-</section>
-<section id="backup" class="hidden">
-<div class="sectionhead"><h2>Backup & restore</h2></div>
-<div class="card"><h2 style="font-size:15px">Download a backup</h2><p class="small">Save all product records to a JSON file. Keep it somewhere safe.</p><button class="btn" onclick="exportBackup()">Download backup</button></div>
-<div class="card" style="margin-top:12px"><h2 style="font-size:15px">Restore a backup</h2><p class="small">Import a previous NAFA JSON backup. This replaces the current product list.</p><input type="file" id="restoreFile" accept=".json,application/json"><button class="btn secondary" style="margin-top:10px" onclick="restoreBackup()">Restore backup</button></div>
-<div class="notice">Before restoring, download a backup of your current data. Never share backup files publicly.</div>
-</section>
-<section id="editor" class="hidden">
-<div class="sectionhead"><h2 id="formTitle">Add product</h2><button class="btn secondary" onclick="showTab('products')">Cancel</button></div>
-<div class="card">
-<input type="hidden" id="editId">
-<div class="formgrid">
-<label>Product name *<input id="name" placeholder="e.g. Herbal product"></label>
-<label>Product code<input id="code" placeholder="SKU / code"></label>
-<label>Purchase price (₹) *<input id="purchase" type="number" min="0" step=".01" placeholder="0"></label>
-<label>Selling price (₹) *<input id="selling" type="number" min="0" step=".01" placeholder="0"></label>
-<label>MRP (₹)<input id="mrp" type="number" min="0" step=".01" placeholder="0"></label>
-<label>Current stock *<input id="stock" type="number" min="0" step="1" placeholder="0"></label>
-<label>Low-stock alert at<input id="reorder" type="number" min="0" step="1" value="5"></label>
-<label>Expiry date<input id="expiry" type="date"></label>
-</div>
-<button class="btn" style="width:100%;margin-top:12px" onclick="saveProduct()">Save product</button>
-</div>
-</section>
-<footer>NAFA Business Manager • Version 0.1 • Offline-first prototype</footer>
-</main>
-<script>
-const DB_NAME='NAFA_DB', STORE='products'; let db;
-const money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
-function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE,{keyPath:'id'});};req.onsuccess=()=>{db=req.result;resolve()};req.onerror=()=>reject(req.error)})}
-function allProducts(){return new Promise((resolve,reject)=>{const r=db.transaction(STORE).objectStore(STORE).getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
-function put(p){return new Promise((resolve,reject)=>{const r=db.transaction(STORE,'readwrite').objectStore(STORE).put(p);r.onsuccess=resolve;r.onerror=()=>reject(r.error)})}
-function remove(id){return new Promise((resolve,reject)=>{const r=db.transaction(STORE,'readwrite').objectStore(STORE).delete(id);r.onsuccess=resolve;r.onerror=()=>reject(r.error)})}
-async function refresh(){const ps=await allProducts();const units=ps.reduce((a,p)=>a+Number(p.stock||0),0),value=ps.reduce((a,p)=>a+Number(p.purchase||0)*Number(p.stock||0),0),low=ps.filter(p=>Number(p.stock)<=Number(p.reorder));document.getElementById('totalProducts').textContent=ps.length;document.getElementById('totalUnits').textContent=units.toLocaleString('en-IN');document.getElementById('stockValue').textContent=money(value);document.getElementById('lowCount').textContent=low.length;document.getElementById('lowList').innerHTML=low.length?low.map(p=>`<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)"><b>${esc(p.name)}</b><span class="pill low">${p.stock} left</span></div>`).join(''):'<div class="empty">No low-stock products. Nice!</div>';renderProducts();renderInventory()}
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-async function renderProducts(){if(!db)return;const ps=await allProducts(),q=(document.getElementById('search')?.value||'').toLowerCase(),filtered=ps.filter(p=>(p.name+' '+(p.code||'')).toLowerCase().includes(q));document.getElementById('productRows').innerHTML=filtered.map(p=>`<tr><td><b>${esc(p.name)}</b><br><span class="small">${p.expiry?'Exp: '+esc(p.expiry):''}</span></td><td>${esc(p.code||'—')}</td><td>${money(p.purchase)}</td><td>${money(p.selling)}</td><td>${p.stock}</td><td><div class="actions"><button onclick="editProduct('${p.id}')">Edit</button><button onclick="deleteProduct('${p.id}')">Delete</button></div></td></tr>`).join('');document.getElementById('productEmpty').classList.toggle('hidden',filtered.length!==0)}
-async function renderInventory(){const ps=await allProducts();document.getElementById('inventoryRows').innerHTML=ps.map(p=>{const low=Number(p.stock)<=Number(p.reorder);return `<tr><td><b>${esc(p.name)}</b></td><td>${p.stock}</td><td>${p.reorder}</td><td><span class="pill ${low?'low':''}">${low?'Low stock':'In stock'}</span></td><td>${money(p.purchase*p.stock)}</td></tr>`}).join('')||'<tr><td colspan="5" class="empty">No products added yet.</td></tr>'}
-function showTab(tab){['dashboard','products','inventory','backup','editor'].forEach(t=>document.getElementById(t).classList.toggle('hidden',t!==tab));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab!=='editor')refresh()}
-document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
-function openForm(){document.getElementById('formTitle').textContent='Add product';document.getElementById('editId').value='';['name','code','purchase','selling','mrp','stock','expiry'].forEach(x=>document.getElementById(x).value='');document.getElementById('reorder').value=5;showTab('editor')}
-async function editProduct(id){const p=(await allProducts()).find(x=>x.id===id);if(!p)return;document.getElementById('formTitle').textContent='Edit product';document.getElementById('editId').value=p.id;for(const k of ['name','code','purchase','selling','mrp','stock','reorder','expiry'])document.getElementById(k).value=p[k]??'';showTab('editor')}
-async function saveProduct(){const name=document.getElementById('name').value.trim(),purchase=Number(document.getElementById('purchase').value),selling=Number(document.getElementById('selling').value),stock=Number(document.getElementById('stock').value);if(!name||document.getElementById('purchase').value===''||document.getElementById('selling').value===''||document.getElementById('stock').value===''||[purchase,selling,stock].some(n=>!Number.isFinite(n)||n<0)){alert('Please enter a name and valid purchase price, selling price and stock.');return}const id=document.getElementById('editId').value||crypto.randomUUID();const p={id,name,code:document.getElementById('code').value.trim(),purchase,selling,mrp:Number(document.getElementById('mrp').value)||0,stock,reorder:Number(document.getElementById('reorder').value)||0,expiry:document.getElementById('expiry').value,updatedAt:new Date().toISOString()};await put(p);showTab('products');alert('Product saved.')}
-async function deleteProduct(id){if(confirm('Delete this product record?')){await remove(id);await refresh()}}
-async function exportBackup(){const ps=await allProducts(),blob=new Blob([JSON.stringify({app:'NAFA',version:1,exportedAt:new Date().toISOString(),products:ps},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='NAFA-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url)}
-async function restoreBackup(){const f=document.getElementById('restoreFile').files[0];if(!f){alert('Choose a NAFA backup JSON file first.');return}if(!confirm('This replaces all current product records. Continue?'))return;try{const data=JSON.parse(await f.text());if(data.app!=='NAFA'||!Array.isArray(data.products))throw Error('Invalid backup');const tx=db.transaction(STORE,'readwrite'),store=tx.objectStore(STORE);store.clear();data.products.forEach(p=>store.put(p));tx.oncomplete=async()=>{await refresh();alert('Backup restored successfully.')}}catch(e){alert('Could not restore: '+e.message)}}
-document.getElementById('today').textContent=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
-if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(err => console.log('Offline setup:', err))); }
-openDB().then(refresh).catch(e=>alert('Database error: '+e.message));
-</script>
-</body></html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b3028"><title>NAFA Business Manager</title><link rel="manifest" href="manifest.webmanifest"><style>
+:root{--green:#16845f;--dark:#0b3028;--bg:#f3f7f5;--card:#fff;--ink:#17332c;--muted:#71817c;--line:#dfe8e3}*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink)}header{background:var(--dark);color:white;padding:24px 20px 20px;border-radius:0 0 28px 28px}header h1{margin:0;font-size:30px;letter-spacing:2px}header p{margin:5px 0 0;color:#c6ddd5;letter-spacing:2px}.tag{font-size:12px;opacity:.8;letter-spacing:0}nav{display:flex;overflow:auto;gap:8px;padding:14px;position:sticky;top:0;background:var(--bg);z-index:3}nav button{white-space:nowrap;border:1px solid var(--line);background:white;border-radius:28px;padding:11px 16px;font-weight:700;color:var(--ink)}nav button.active{background:var(--green);color:white}.wrap{padding:4px 16px 40px;max-width:900px;margin:auto}.panel{display:none}.panel.active{display:block}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card,.box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin:10px 0;box-shadow:0 4px 18px #17332c08}.metric small{color:var(--muted);font-weight:700}.metric strong{display:block;font-size:27px;margin:6px 0}.muted{color:var(--muted)}h2{font-size:23px;margin:16px 0 8px}h3{margin:4px 0 12px}label{display:block;font-size:13px;color:var(--muted);font-weight:700;margin:10px 0 4px}input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:white;font:inherit;color:var(--ink)}textarea{min-height:75px}button,.btn{cursor:pointer}.primary{border:0;border-radius:12px;background:var(--green);color:white;padding:12px 16px;font-weight:700;margin-top:12px}.secondary{border:1px solid var(--line);border-radius:12px;background:white;color:var(--ink);padding:10px 13px;font-weight:650}.danger{color:#b42318}.row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}.item{padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.pill{font-size:12px;background:#e8f5ef;color:#176647;padding:4px 8px;border-radius:20px}.notice{background:#fff7e5;border:1px solid #f1dfb5;padding:14px;border-radius:16px;color:#6d5419;margin:14px 0}.hide{display:none!important}table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:9px;border-bottom:1px solid var(--line)}.scroll{overflow:auto}.actions{display:flex;gap:7px;flex-wrap:wrap}.right{float:right}@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.wrap{padding-top:12px}}
+</style></head><body>
+<header><div class="row"><div><h1>NAFA</h1><p>MANAGE · TRACK · GROW</p></div><div class="tag">BUSINESS<br>MANAGER</div></div><p style="letter-spacing:0;margin-top:18px">Smart Business. Better Growth.</p></header>
+<nav id="nav"></nav><main class="wrap">
+<section id="dashboard" class="panel active"><h2>Business overview <span class="muted right" id="today"></span></h2><div class="grid" id="metrics"></div><h2>Low-stock alerts</h2><div class="box" id="alerts">No low-stock products.</div><div class="notice">Local-first prototype: records stay on this device. Export backups regularly. Do not store confidential customer data until secure login and owner/guest permissions are implemented.</div></section>
+<section id="products" class="panel"><h2>Products</h2><div class="box"><h3>Add / update product</h3><form id="productForm"><input type="hidden" id="pId"><label>Product name</label><input id="pName" required><label>Product code</label><input id="pCode"><div class="grid"><div><label>Purchase cost (₹)</label><input id="pCost" type="number" min="0" step=".01" required></div><div><label>Selling price (₹)</label><input id="pPrice" type="number" min="0" step=".01" required></div><div><label>Stock quantity</label><input id="pQty" type="number" min="0" step="1" required></div><div><label>Low stock at</label><input id="pMin" type="number" min="0" value="5"></div></div><label>Expiry date (optional)</label><input id="pExpiry" type="date"><button class="primary">Save product</button></form></div><div class="box"><div class="row"><h3>Product list</h3><input id="pSearch" placeholder="Search products" style="max-width:190px"></div><div id="productList"></div></div></section>
+<section id="inventory" class="panel"><h2>Inventory</h2><div class="box" id="inventoryList"></div></section>
+<section id="sales" class="panel"><h2>Sales & billing</h2><div class="box"><form id="saleForm"><label>Product</label><select id="sProduct" required></select><div class="grid"><div><label>Quantity</label><input id="sQty" type="number" min="1" value="1" required></div><div><label>Discount (₹)</label><input id="sDiscount" type="number" min="0" value="0"></div><div><label>GST rate (%)</label><input id="sGst" type="number" min="0" value="0"></div><div><label>Payment method</label><select id="sMethod"><option>Cash</option><option>UPI</option><option>Bank</option><option>Credit</option></select></div></div><label>Customer name (optional)</label><input id="sCustomer"><button class="primary">Save sale & create bills</button></form></div><div class="box"><h3>Recent bills</h3><div id="salesList"></div></div></section>
+<section id="purchases" class="panel"><h2>Purchases</h2><div class="box"><form id="purchaseForm"><label>Product</label><select id="buyProduct" required></select><div class="grid"><div><label>Quantity</label><input id="buyQty" type="number" min="1" required></div><div><label>Unit purchase cost (₹)</label><input id="buyCost" type="number" min="0" step=".01" required></div></div><label>Supplier</label><input id="supplier"><button class="primary">Record purchase</button></form></div><div class="box" id="purchaseList"></div></section>
+<section id="expenses" class="panel"><h2>Expenses</h2><div class="box"><form id="expenseForm"><label>Expense description</label><input id="eName" required><label>Amount (₹)</label><input id="eAmount" type="number" min="0" step=".01" required><button class="primary">Add expense</button></form></div><div class="box" id="expenseList"></div></section>
+<section id="payments" class="panel"><h2>Payments</h2><div class="box"><form id="paymentForm"><label>Reference / description</label><input id="payDesc" required><label>Amount (₹)</label><input id="payAmount" type="number" min="0" step=".01" required><label>Method</label><select id="payMethod"><option>Cash</option><option>UPI</option><option>Bank</option></select><button class="primary">Record payment</button></form></div><div class="box" id="paymentList"></div></section>
+<section id="calculator" class="panel"><h2>Business calculator</h2><div class="box"><label>Cost price (₹)</label><input id="cCost" type="number" value="100"><label>Selling price (₹)</label><input id="cSell" type="number" value="130"><label>Discount (%)</label><input id="cDisc" type="number" value="0"><button class="primary" id="calcBtn">Calculate</button><h3 id="calcResult"></h3></div></section>
+<section id="percentages" class="panel"><h2>Custom percentages</h2><div class="box"><form id="percentForm"><label>Name</label><input id="pctName" required><label>Percentage (%)</label><input id="pctValue" type="number" step=".01" required><button class="primary">Save percentage</button></form></div><div class="box" id="percentList"></div><p class="muted">Custom percentages are calculation helpers; they do not replace statutory GST rates.</p></section>
+<section id="reports" class="panel"><h2>Reports & growth</h2><div class="grid" id="reportMetrics"></div><div class="box" id="reportDetails"></div></section>
+<section id="notes" class="panel"><h2>Notes & reminders</h2><div class="box"><form id="noteForm"><label>Note</label><textarea id="noteText" required></textarea><button class="primary">Save note</button></form></div><div class="box" id="noteList"></div></section>
+<section id="users" class="panel"><h2>User profiles</h2><div class="notice">Prototype only: these profiles are labels, not secure logins. Anyone with access to this browser can view stored data.</div><div class="box"><form id="userForm"><label>Profile name</label><input id="userName" required><label>Role label</label><select id="userRole"><option>Owner</option><option>Guest 1</option><option>Guest 2</option></select><button class="primary">Add profile</button></form></div><div class="box" id="userList"></div></section>
+<section id="settings" class="panel"><h2>Settings & backup</h2><div class="box"><h3>Backup</h3><p class="muted">Download a JSON copy of all NAFA records. Keep it somewhere safe.</p><button class="primary" id="exportBtn">Export backup</button><label>Restore from backup JSON</label><input type="file" id="importFile" accept=".json,application/json"><button class="secondary" id="importBtn">Restore backup</button></div><div class="box"><h3>Appearance</h3><button class="secondary" id="themeBtn">Toggle light / dark mode</button></div><div class="notice">This is an operational prototype, not certified accounting or tax software. Customer bill and internal cost/profit view are generated from the same sale record. Owner-only privacy controls are not yet enforced.</div></section>
+</main><script>
+const keys=['products','sales','purchases','expenses','payments','percentages','notes','users','settings'];let db={};keys.forEach(k=>{try{db[k]=JSON.parse(localStorage.getItem('nafa_'+k)||'[]')}catch{db[k]=[]}});if(!Array.isArray(db.settings))db.settings=[];
+const money=n=>'₹'+(Number(n)||0).toFixed(2),id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6),save=()=>keys.forEach(k=>localStorage.setItem('nafa_'+k,JSON.stringify(db[k]))),el=x=>document.getElementById(x),today=new Date().toLocaleDateString('en-IN');
+const tabs=[['dashboard','Dashboard'],['products','Products'],['inventory','Inventory'],['sales','Sales & Billing'],['purchases','Purchases'],['expenses','Expenses'],['payments','Payments'],['calculator','Calculator'],['percentages','Percentages'],['reports','Reports'],['notes','Notes'],['users','Users'],['settings','Backup & Settings']];
+el('nav').innerHTML=tabs.map(([id,n],i)=>`<button data-tab="${id}" class="${i===0?'active':''}">${n}</button>`).join('');document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));render()});
+function list(target,items,fn){el(target).innerHTML=items.length?items.map(fn).join(''):'<p class="muted">No records yet.</p>'}
+function render(){el('today').textContent=today;let stock=db.products.reduce((a,p)=>a+(+p.qty||0),0),value=db.products.reduce((a,p)=>a+(+p.qty||0)*(+p.cost||0),0),sales=db.sales.reduce((a,s)=>a+s.total,0),expenses=db.expenses.reduce((a,x)=>a+x.amount,0);el('metrics').innerHTML=[['TOTAL PRODUCTS',db.products.length],['UNITS IN STOCK',stock],['STOCK VALUE',money(value)],['SALES TOTAL',money(sales)]].map(x=>`<div class="card metric"><small>${x[0]}</small><strong>${x[1]}</strong></div>`).join('');let low=db.products.filter(p=>+p.qty<=+p.min);el('alerts').innerHTML=low.length?low.map(p=>`<div class="item">${p.name} — ${p.qty} left <span class="pill">Low stock</span></div>`).join(''):'No low-stock products. Nice!';
+list('productList',db.products,p=>`<div class="item"><div class="row"><b>${p.name}</b><span>${money(p.price)}</span></div><small class="muted">Code: ${p.code||'—'} · Stock: ${p.qty} · Cost: ${money(p.cost)} · Expiry: ${p.expiry||'—'}</small><div class="actions"><button class="secondary" onclick="editProduct('${p.id}')">Edit</button><button class="secondary danger" onclick="delProduct('${p.id}')">Delete</button></div></div>`);
+list('inventoryList',db.products,p=>`<div class="item row"><b>${p.name}</b><span>${p.qty} units · ${+p.qty<=+p.min?'LOW':'OK'}</span></div>`);
+['sProduct','buyProduct'].forEach(k=>el(k).innerHTML=db.products.map(p=>`<option value="${p.id}">${p.name} (${p.qty} in stock)</option>`).join('')||'<option value="">Add products first</option>');
+list('salesList',db.sales.slice().reverse(),s=>`<div class="item"><b>${s.bill}</b> · ${s.customer||'Walk-in'} · ${money(s.total)}<div class="muted">Customer bill: ${s.name} × ${s.qty}; discount ${money(s.discount)}; GST ${s.gst}% · ${s.method}</div><div class="muted">Internal: cost ${money(s.costTotal)} · gross profit ${money(s.profit)}</div><button class="secondary" onclick="showBill('${s.id}')">View both bills</button></div>`);
+list('purchaseList',db.purchases.slice().reverse(),x=>`<div class="item">${x.name} · ${x.qty} units · ${money(x.total)} · ${x.supplier||'Supplier not entered'}</div>`);
+list('expenseList',db.expenses.slice().reverse(),x=>`<div class="item">${x.name} <b class="right">${money(x.amount)}</b></div>`);
+list('paymentList',db.payments.slice().reverse(),x=>`<div class="item">${x.desc} · ${x.method}<b class="right">${money(x.amount)}</b></div>`);
+list('percentList',db.percentages,x=>`<div class="item">${x.name}: ${x.value}%</div>`);
+list('noteList',db.notes.slice().reverse(),x=>`<div class="item">${x.text}</div>`);list('userList',db.users,x=>`<div class="item">${x.name} <span class="pill">${x.role}</span></div>`);
+el('reportMetrics').innerHTML=[['Sales',money(sales)],['Expenses',money(expenses)],['Gross profit',money(db.sales.reduce((a,s)=>a+s.profit,0))],['Net after expenses',money(db.sales.reduce((a,s)=>a+s.profit,0)-expenses)]].map(x=>`<div class="card metric"><small>${x[0]}</small><strong>${x[1]}</strong></div>`).join('');el('reportDetails').textContent=`Purchases recorded: ${db.purchases.length} · Bills: ${db.sales.length} · Payments logged: ${db.payments.length}`;
+}
+el('productForm').onsubmit=e=>{e.preventDefault();let p={id:el('pId').value||id(),name:el('pName').value,code:el('pCode').value,cost:+el('pCost').value,price:+el('pPrice').value,qty:+el('pQty').value,min:+el('pMin').value,expiry:el('pExpiry').value};let i=db.products.findIndex(x=>x.id===p.id);if(i<0)db.products.push(p);else db.products[i]=p;e.target.reset();el('pId').value='';save();render()};
+window.editProduct=idv=>{let p=db.products.find(x=>x.id===idv);['id','name','code','cost','price','qty','min','expiry'].forEach(k=>el('p'+k[0].toUpperCase()+k.slice(1)).value=p[k]??'');document.querySelector('[data-tab="products"]').click()};
+window.delProduct=idv=>{if(confirm('Delete this product?')){db.products=db.products.filter(x=>x.id!==idv);save();render()}};
+el('pSearch').oninput=()=>{let q=el('pSearch').value.toLowerCase();document.querySelectorAll('#productList .item').forEach(x=>x.classList.toggle('hide',!x.textContent.toLowerCase().includes(q)))};
+el('saleForm').onsubmit=e=>{e.preventDefault();let p=db.products.find(x=>x.id===el('sProduct').value),q=+el('sQty').value;if(!p||q<1||q>p.qty)return alert('Check product and available stock.');let sub=p.price*q,discount=+el('sDiscount').value,gst=+el('sGst').value,tax=Math.max(0,sub-discount)*gst/100,total=Math.max(0,sub-discount)+tax,costTotal=p.cost*q,s={id:id(),bill:'NAFA-'+Date.now(),date:today,name:p.name,qty:q,customer:el('sCustomer').value,discount,gst,tax,total,costTotal,profit:total-tax-costTotal,method:el('sMethod').value};p.qty-=q;db.sales.push(s);db.payments.push({desc:s.bill,amount:total,method:s.method});save();e.target.reset();render();showBill(s.id)};
+window.showBill=idv=>{let s=db.sales.find(x=>x.id===idv);alert(`CUSTOMER BILL\\n${s.bill}\\n${s.name} × ${s.qty}\\nDiscount: ${money(s.discount)}\\nGST: ${money(s.tax)}\\nTOTAL: ${money(s.total)}\\n\\nOWNER INTERNAL VIEW\\nPurchase cost: ${money(s.costTotal)}\\nGross profit: ${money(s.profit)}\\nPayment: ${s.method}\\n\\nPrototype only — not a certified tax invoice.`)};
+el('purchaseForm').onsubmit=e=>{e.preventDefault();let p=db.products.find(x=>x.id===el('buyProduct').value),q=+el('buyQty').value,c=+el('buyCost').value;if(!p||q<1)return;p.qty+=q;p.cost=c;db.purchases.push({name:p.name,qty:q,cost:c,total:q*c,supplier:el('supplier').value,date:today});save();e.target.reset();render()};
+el('expenseForm').onsubmit=e=>{e.preventDefault();db.expenses.push({name:el('eName').value,amount:+el('eAmount').value,date:today});save();e.target.reset();render()};
+el('paymentForm').onsubmit=e=>{e.preventDefault();db.payments.push({desc:el('payDesc').value,amount:+el('payAmount').value,method:el('payMethod').value,date:today});save();e.target.reset();render()};
+el('calcBtn').onclick=()=>{let c=+el('cCost').value,s=+el('cSell').value,d=+el('cDisc').value,net=s*(1-d/100);el('calcResult').textContent=`Net selling: ${money(net)} · Profit: ${money(net-c)} · Margin: ${net?((net-c)/net*100).toFixed(2):0}%`};
+el('percentForm').onsubmit=e=>{e.preventDefault();db.percentages.push({name:el('pctName').value,value:+el('pctValue').value});save();e.target.reset();render()};
+el('noteForm').onsubmit=e=>{e.preventDefault();db.notes.push({text:el('noteText').value,date:today});save();e.target.reset();render()};
+el('userForm').onsubmit=e=>{e.preventDefault();if(db.users.length>=3)return alert('Maximum three profile labels.');db.users.push({name:el('userName').value,role:el('userRole').value});save();e.target.reset();render()};
+el('exportBtn').onclick=()=>{let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='NAFA-backup-'+Date.now()+'.json';a.click();URL.revokeObjectURL(a.href)};
+el('importBtn').onclick=()=>el('importFile').click();el('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!confirm('Restore will replace current NAFA records. Continue?'))return;keys.forEach(k=>db[k]=Array.isArray(x[k])?x[k]:[]);save();render();alert('Backup restored.')}catch{alert('Invalid backup file.')}};
+el('themeBtn').onclick=()=>{document.body.classList.toggle('dark');let d=document.body.classList.contains('dark');document.documentElement.style.setProperty('--bg',d?'#111a17':'#f3f7f5');document.documentElement.style.setProperty('--card',d?'#1c2924':'#fff');document.documentElement.style.setProperty('--ink',d?'#e4eee9':'#17332c');document.documentElement.style.setProperty('--line',d?'#34443d':'#dfe8e3')};
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));render();
+</script></body></html>
